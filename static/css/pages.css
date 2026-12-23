@@ -1,0 +1,46 @@
+.search-form { margin-right: auto; }
+a.add-btn { text-decoration: none; }
+.product-form { display: grid; gap: 14px; max-width: 600px; }
+.product-form label { display: grid; gap: 5px; }
+.product-form input, .product-form select {
+  padding: 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--beige); font: inherit;
+}
+.error { color: #cc4a2a; }
+
+/* Fit smaller laptop screens: sizes shrink with the window width */
+@media (max-width: 1671px) {
+  aside.sidebar { width: 16vw; }
+  body main { margin-left: 16vw; padding: 1.5vw 2vw; min-width: 0; }
+  .sidebar .logo { font-size: 1.6vw; gap: 1vw; padding: 0 1.4vw; }
+  .sidebar .logo i { font-size: 2.4vw; }
+  .sidebar nav a { font-size: max(12px, 1.02vw); gap: 1.6vw; padding-left: 1.5vw; }
+  .sidebar nav a i { font-size: 1.4vw; }
+  .sidebar .promo { margin: 0 1vw; padding: 1vw; }
+  .sidebar .promo h3 { font-size: 1.14vw; }
+  .sidebar .promo p { font-size: max(11px, .9vw); }
+  .sidebar .user { margin-left: 1vw; margin-right: 1vw; gap: .7vw; font-size: max(11px, .96vw); }
+  .topbar .search { width: 31vw; }
+  .welcome h1 { font-size: 2.9vw; }
+  .welcome p { font-size: max(13px, 1.2vw); }
+
+  main .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vw; }
+  .cards .card { padding: .9vw; gap: .9vw; min-width: 0; }
+  .cards .card-icon { width: 4.1vw; height: 3.9vw; font-size: 2.1vw; }
+  .cards .card-body { min-width: 0; }
+  .cards .card-body p { font-size: 1.07vw; }
+  .cards .card-row { gap: .3vw; }
+  .cards .card-row strong { font-size: 1.95vw; }
+  .cards .card-row small { font-size: .82vw; }
+
+  main .charts { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+  .charts .panel h2 { font-size: max(14px, 1.2vw); }
+  .charts .donut-row { gap: 1.2vw; }
+  .charts .donut-box { width: 9.5vw; height: 9.5vw; }
+  .charts .donut-center strong { font-size: 1.6vw; }
+  .charts .legend li { gap: .5vw; font-size: max(11px, .95vw); }
+
+  main .bottom { grid-template-columns: minmax(0, 2.7fr) minmax(0, 1fr); }
+  .bottom table { font-size: max(11px, .84vw); }
+  .bottom th, .bottom td { padding: 8px .6vw; }
+}

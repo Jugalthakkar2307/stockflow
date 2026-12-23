@@ -1,0 +1,25 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/activity.css') }}">
+<section class="bottom">
+  <article class="panel">
+    <div class="panel-head">
+      <h2><i class="bi bi-clock"></i> Recent Activity</h2>
+      <a href="{{ url_for('products') }}">View All &rarr;</a>
+    </div>
+    <table>
+      <tr><th>Date</th><th>No.</th><th>Product</th><th>Action</th><th>Quantity</th><th>Status</th></tr>
+      {% for date, product, action, quantity, status in activities %}
+      <tr>
+        <td>{{ date }}</td><td>{{ loop.index }}</td><td>{{ product }}</td>
+        <td>{{ action }}</td><td>{{ quantity }}</td>
+        <td><span class="badge {{ 'low' if status == 'Low Stock' }}">{{ status }}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </article>
+  <article class="insight">
+    <i class="bi bi-lightbulb"></i>
+    <h2>Inventory Insight</h2>
+    <p>Your stock is <strong>{{ insight }}</strong><br>than last month.</p>
+    <button>View Details &rarr;</button>
+  </article>
+</section>

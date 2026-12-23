@@ -1,0 +1,22 @@
+{% extends "index.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/activity.css') }}">
+<section class="welcome">
+  <h1>Products</h1>
+  <a class="add-btn" href="{{ url_for('add_product') }}">+ Add Product</a>
+</section>
+<article class="panel">
+  <table>
+    <tr><th>No.</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th></tr>
+    {% for name, category, price, stock, level in items %}
+    <tr>
+      <td>{{ loop.index }}</td><td>{{ name }}</td><td>{{ category }}</td>
+      <td>₹{{ '%.2f' % price }}</td><td>{{ stock }}</td>
+      <td><span class="badge {{ 'low' if stock <= level }}">{{ 'Low Stock' if stock <= level else 'Available' }}</span></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No products found.</td></tr>
+    {% endfor %}
+  </table>
+</article>
+{% endblock %}

@@ -1,0 +1,16 @@
+.bottom { display: grid; grid-template-columns: 2.7fr 1fr; gap: 19px; margin-top: 22px; }
+.bottom .panel { padding: 16px; overflow-x: auto; }
+.panel-head a { color: var(--text); text-decoration: none; }
+table { width: 100%; margin-top: 14px; border-collapse: collapse; border: 1px solid var(--border); font-size: 14px; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--beige); font-weight: 500; }
+.badge { padding: 3px 10px; border-radius: 20px; background: #dfead4; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.low { background: #f8e2cc; }
+.insight { padding: 24px 26px; border-radius: 12px; background: #f3e7da; }
+.insight > i { font-size: 40px; color: #7b542d; }
+.insight h2 { margin: 8px 0; font: 700 22px "Libre Caslon Text", serif; }
+.insight p { line-height: 1.4; }
+.insight button {
+  margin-top: 12px; padding: 9px 15px; border: 0; border-radius: 8px;
+  background: var(--navy); color: #fff; font: 600 14px Figtree, sans-serif; cursor: pointer;
+}
