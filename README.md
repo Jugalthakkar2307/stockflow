@@ -30,3 +30,6 @@ The data is randomly generated sample data.
 
 ## Author
 Jugal Thakkar
+## Screenshot
+
+![Dashboard](c:\Users\dell\AppData\Local\Packages\Microsoft.Paint_8wekyb3d8bbwe\TempState\dashboard.png)
