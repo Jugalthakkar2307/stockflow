@@ -68,6 +68,10 @@ def page():
         "labels": [datetime.strptime(m, "%Y-%m").strftime("%b") for m, _ in monthly],
         "values": [units for _, units in monthly],
     }
+    if days == 30:  # compare products instead of months
+        best = sorted([(r[0], r[6]) for r in rows if r[6] > 0], key=lambda r: r[1], reverse=True)[:8]
+        trend = {"labels": [n for n, _ in best], "values": [u for _, u in best]}
+
     category = {
         "labels": [name for name, _ in by_category],
         "values": [revenue for _, revenue in by_category],

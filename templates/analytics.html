@@ -25,7 +25,7 @@
 
 <section class="graphs">
   <article class="panel">
-    <h2>Units Sold by Month</h2>
+    <h2>{{ 'Top Selling Products' if days == 30 else 'Units Sold by Month' }}</h2>
     <div class="chart-area"><canvas id="trendChart" data-chart='{{ trend|tojson }}'></canvas></div>
   </article>
   <article class="panel">
@@ -37,29 +37,29 @@
 <article class="panel report">
   <h2>Reorder Alerts ({{ reorder|length }})</h2>
   <table>
-    <tr><th>Product</th><th>Stock</th><th>Estimated days left</th></tr>
+    <tr><th>No.</th><th>Product</th><th>Stock</th><th>Estimated days left</th></tr>
     {% for name, stock, left in reorder %}
-    <tr><td>{{ name }}</td><td>{{ stock }}</td><td>{{ left if left is not none else 'No recent sales' }}</td></tr>
-    {% else %}<tr><td colspan="3">Nothing to reorder.</td></tr>{% endfor %}
+    <tr><td>{{ loop.index }}</td><td>{{ name }}</td><td>{{ stock }}</td><td>{{ left if left is not none else 'No recent sales' }}</td></tr>
+    {% else %}<tr><td colspan="4">Nothing to reorder.</td></tr>{% endfor %}
   </table>
 </article>
 
 <article class="panel report">
   <h2>Dead Stock: no sales in 60 days ({{ dead|length }})</h2>
   <table>
-    <tr><th>Product</th><th>Stock</th><th>Money tied up</th></tr>
+    <tr><th>No.</th><th>Product</th><th>Stock</th><th>Money tied up</th></tr>
     {% for name, stock, value in dead %}
-    <tr><td>{{ name }}</td><td>{{ stock }}</td><td>₹{{ '{:,.0f}'.format(value) }}</td></tr>
-    {% else %}<tr><td colspan="3">No dead stock.</td></tr>{% endfor %}
+    <tr><td>{{ loop.index }}</td><td>{{ name }}</td><td>{{ stock }}</td><td>₹{{ '{:,.0f}'.format(value) }}</td></tr>
+    {% else %}<tr><td colspan="4">No dead stock.</td></tr>{% endfor %}
   </table>
 </article>
 
 <article class="panel report">
   <h2>ABC Analysis, last {{ days }} days: A {{ counts.A }}, B {{ counts.B }}, C {{ counts.C }}</h2>
   <table>
-    <tr><th>Top 10 products</th><th>Revenue</th><th>Class</th></tr>
+    <tr><th>No.</th><th>Top 10 products</th><th>Revenue</th><th>Class</th></tr>
     {% for name, revenue, group in top %}
-    <tr><td>{{ name }}</td><td>₹{{ '{:,.0f}'.format(revenue) }}</td><td>{{ group }}</td></tr>
+    <tr><td>{{ loop.index }}</td><td>{{ name }}</td><td>₹{{ '{:,.0f}'.format(revenue) }}</td><td>{{ group }}</td></tr>
     {% endfor %}
   </table>
 </article>
@@ -97,6 +97,21 @@
         }
       }
     });
+
+    if ("{{ days }}" === "30") {
+      Chart.getChart("trendChart").destroy();
+      new Chart(document.getElementById("trendChart"), {
+        type: "bar",
+        data: { labels: trend.labels,
+                datasets: [{ label: "Units sold", data: trend.values, backgroundColor: "#273a46", borderRadius: 6 }] },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } },
+                    x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 45 } } }
+        }
+      });
+    }
 
     const category = read("categoryChart");
     new Chart(document.getElementById("categoryChart"), {
