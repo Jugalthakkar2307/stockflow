@@ -1,4 +1,4 @@
-﻿let dark = false;
+let dark = false;
 try { dark = localStorage.getItem("theme") === "dark"; } catch (e) {}
 document.documentElement.classList.toggle("dark", dark);
 
@@ -86,7 +86,7 @@ window.addEventListener("load", () => {
     rows.forEach((row, i) => row.hidden = i >= 3);
     for (const row of rows.slice(3)) {
       row.hidden = false;
-      if (panel.getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 20) {
+      if (panel.querySelector("table").getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 16) {
         row.hidden = true;
         break;
       }
