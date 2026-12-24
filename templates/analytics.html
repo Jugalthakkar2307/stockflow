@@ -2,14 +2,16 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/activity.css') }}">
 <style>
-  .report { margin-bottom: 20px; }
+  .report { margin-bottom: 24px; }
+  .panel h2 { font: 700 20px "Libre Caslon Text", serif; }
   .filters { display: flex; gap: 8px; }
   .filters a {
     padding: 9px 16px; border: 1px solid var(--border); border-radius: 8px;
     color: var(--navy); background: #fff; text-decoration: none; font-weight: 600;
   }
   .filters a.on { background: var(--navy); color: #fff; }
-  section.charts { margin: 0 0 20px; }
+  .graphs { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-bottom: 24px; }
+  .chart-area { position: relative; height: 300px; margin-top: 20px; }
 </style>
 
 <section class="welcome">
@@ -21,14 +23,14 @@
   </div>
 </section>
 
-<section class="charts">
+<section class="graphs">
   <article class="panel">
     <h2>Units Sold by Month</h2>
-    <div class="bar-box"><canvas id="trendChart" data-chart='{{ trend|tojson }}'></canvas></div>
+    <div class="chart-area"><canvas id="trendChart" data-chart='{{ trend|tojson }}'></canvas></div>
   </article>
   <article class="panel">
-    <h2>Revenue by Category (₹)</h2>
-    <div class="bar-box"><canvas id="categoryChart" data-chart='{{ category|tojson }}'></canvas></div>
+    <h2>Revenue by Category</h2>
+    <div class="chart-area"><canvas id="categoryChart" data-chart='{{ category|tojson }}'></canvas></div>
   </article>
 </section>
 
@@ -63,22 +65,54 @@
 </article>
 
 <script>
-  // wait until Chart.js has loaded
   document.addEventListener("DOMContentLoaded", () => {
-    [["trendChart", "#273a46", "Units sold"], ["categoryChart", "#dd8243", "Revenue (₹)"]]
-      .forEach(([id, color, label]) => {
-        const canvas = document.getElementById(id);
-        const data = JSON.parse(canvas.dataset.chart);
-        new Chart(canvas, {
-          type: "bar",
-          data: { labels: data.labels, datasets: [{ label, data: data.values, backgroundColor: color }] },
-          options: {
-            maintainAspectRatio: false,
-            interaction: { mode: "index", intersect: false },
-            plugins: { legend: { display: false } }
-          }
-        });
-      });
+    Chart.defaults.font.family = "Figtree, sans-serif";
+    Chart.defaults.font.size = 14;
+    Chart.defaults.color = "#4f555a";
+
+    const read = id => JSON.parse(document.getElementById(id).dataset.chart);
+    const format = v => Number(v).toLocaleString("en-IN");
+
+    const trend = read("trendChart");
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: trend.labels,
+        datasets: [{
+          data: trend.values, borderColor: "#273a46", backgroundColor: "#8ba5b340",
+          fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: "#dd8243"
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => "Units sold: " + format(c.raw) } }
+        },
+        scales: {
+          x: { grid: { display: false }, offset: true },
+          y: { beginAtZero: true, border: { display: false }, grid: { color: "#eee6da" },
+               ticks: { maxTicksLimit: 6, callback: format } }
+        }
+      }
+    });
+
+    const category = read("categoryChart");
+    new Chart(document.getElementById("categoryChart"), {
+      type: "doughnut",
+      data: {
+        labels: category.labels,
+        datasets: [{ data: category.values, backgroundColor: ["#6c8a9b", "#dd8243", "#2b3a44", "#e8d3b9"] }]
+      },
+      options: {
+        maintainAspectRatio: false, cutout: "60%",
+        plugins: {
+          legend: { position: "bottom", labels: { usePointStyle: true, padding: 16 } },
+          tooltip: { callbacks: { label: c => " ₹" + format(c.raw) } }
+        }
+      }
+    });
   });
 </script>
 {% endblock %}

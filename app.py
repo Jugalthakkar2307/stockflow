@@ -182,5 +182,11 @@ app.register_blueprint(bp)
 from csv_tools import bp as csv_bp
 app.register_blueprint(csv_bp)
 
+from extras import bp as extras_bp
+app.register_blueprint(extras_bp)
+
+from auth import bp as auth_bp
+app.register_blueprint(auth_bp)
+
 if __name__ == "__main__":
     app.run(debug=True)

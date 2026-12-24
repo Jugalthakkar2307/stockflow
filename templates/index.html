@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="/static/css/dark.css">
+<script src="/static/js/extras.js"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -29,7 +31,7 @@
     <div class="user">
       <span class="avatar">JT</span>
       <div><strong>Jugal Thakkar</strong><small>Admin</small></div>
-      <i class="bi bi-chevron-down"></i>
+      <form method="post" action="/logout" style="margin-left:auto"><button title="Log out" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer"><i class="bi bi-box-arrow-right"></i></button></form>
     </div>
   </aside>
 

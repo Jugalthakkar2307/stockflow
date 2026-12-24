@@ -1,0 +1,17 @@
+.bell { cursor: pointer; }
+.alerts {
+  position: absolute; top: 40px; right: 0; z-index: 20; width: 270px; max-height: 320px;
+  overflow-y: auto; padding: 14px; font-size: 14px; font-weight: 600;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px #0002;
+}
+.alerts a { display: block; padding: 9px 0; font-weight: 400; color: var(--text);
+  text-decoration: none; border-top: 1px solid var(--border); }
+
+html.dark { --cream: #151d22; --beige: #26343d; --text: #e8ecee; --border: #34434d; }
+html.dark .card, html.dark .panel, html.dark .insight, html.dark .alerts { background: #1f2a31; border-color: #34434d; }
+html.dark .welcome h1, html.dark .insight > i { color: #e8cba5; }
+html.dark input, html.dark select, html.dark .theme, html.dark .row-form input { background: #26343d; color: #e8ecee; }
+html.dark .track { background: #34434d; }
+html.dark .badge { color: #25282b; }
+html.dark .filters a { background: #26343d; color: #e8ecee; }
+html.dark .filters a.on { background: #e8cba5; color: #273a46; }

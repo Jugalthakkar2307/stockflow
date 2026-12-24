@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockFlow Login</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Libre+Caslon+Text:wght@700&display=swap">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #273a46; font-family: Figtree, sans-serif; }
+    form { display: grid; gap: 14px; width: min(340px, 80vw); padding: 34px;
+           background: #f9f3e9; border-radius: 14px; }
+    h1 { margin: 0; color: #273a46; font-family: "Libre Caslon Text", serif; }
+    input, button { padding: 12px; border: 1px solid #ddd3c5; border-radius: 8px; font: inherit; }
+    button { background: #273a46; color: #fff; font-weight: 600; cursor: pointer; }
+    p { margin: 0; }
+    .error { color: #b83d1f; }
+  </style>
+</head>
+<body>
+  <form method="post">
+    <h1>StockFlow</h1>
+    <p>{{ 'Create your admin account' if new else 'Log in to continue' }}</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <input name="username" placeholder="Username" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button>{{ 'Create account' if new else 'Log in' }}</button>
+  </form>
+</body>
+</html>
