@@ -1,0 +1,13 @@
+{% extends "index.html" %}
+{% block content %}
+<section class="welcome">
+  <h1>Import / Export</h1>
+  <a class="add-btn" href="/data/export"><i class="bi bi-download"></i> Export CSV</a>
+</section>
+<form method="post" enctype="multipart/form-data" class="panel product-form">
+  <p>Columns needed: name, category, price, stock, reorder_level</p>
+  {% if message %}<p><strong>{{ message }}</strong></p>{% endif %}
+  <input type="file" name="file" accept=".csv" required>
+  <button class="add-btn">Import CSV</button>
+</form>
+{% endblock %}

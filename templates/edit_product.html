@@ -1,0 +1,18 @@
+{% extends "index.html" %}
+{% block content %}
+<section class="welcome"><h1>Edit Product</h1></section>
+<form method="post" class="panel product-form">
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <label>Product name <input name="name" value="{{ product[0] }}" required></label>
+  <label>Category
+    <select name="category">
+      {% for id, name in categories %}
+      <option value="{{ id }}" {{ 'selected' if id == product[1] }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Price (₹) <input type="number" name="price" min="0" step="0.01" value="{{ product[2] }}" required></label>
+  <label>Reorder level <input type="number" name="level" min="0" value="{{ product[3] }}" required></label>
+  <button class="add-btn">Update Product</button>
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+.row-form { display: flex; align-items: center; gap: 6px; }
+.row-form input {
+  width: 70px; padding: 4px 8px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--beige); font: inherit;
+}
+.row-form button, .row-form a {
+  padding: 4px 10px; border: 0; border-radius: 6px; background: var(--navy);
+  color: #fff; font: inherit; text-decoration: none; cursor: pointer;
+}
+.row-form .danger { background: #cc4a2a; }

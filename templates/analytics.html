@@ -1,0 +1,84 @@
+{% extends "index.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/activity.css') }}">
+<style>
+  .report { margin-bottom: 20px; }
+  .filters { display: flex; gap: 8px; }
+  .filters a {
+    padding: 9px 16px; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--navy); background: #fff; text-decoration: none; font-weight: 600;
+  }
+  .filters a.on { background: var(--navy); color: #fff; }
+  section.charts { margin: 0 0 20px; }
+</style>
+
+<section class="welcome">
+  <h1>Analytics</h1>
+  <div class="filters">
+    {% for d in (30, 90, 180) %}
+    <a href="/analytics?days={{ d }}" class="{{ 'on' if d == days }}">{{ d }} days</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="charts">
+  <article class="panel">
+    <h2>Units Sold by Month</h2>
+    <div class="bar-box"><canvas id="trendChart" data-chart='{{ trend|tojson }}'></canvas></div>
+  </article>
+  <article class="panel">
+    <h2>Revenue by Category (₹)</h2>
+    <div class="bar-box"><canvas id="categoryChart" data-chart='{{ category|tojson }}'></canvas></div>
+  </article>
+</section>
+
+<article class="panel report">
+  <h2>Reorder Alerts ({{ reorder|length }})</h2>
+  <table>
+    <tr><th>Product</th><th>Stock</th><th>Estimated days left</th></tr>
+    {% for name, stock, left in reorder %}
+    <tr><td>{{ name }}</td><td>{{ stock }}</td><td>{{ left if left is not none else 'No recent sales' }}</td></tr>
+    {% else %}<tr><td colspan="3">Nothing to reorder.</td></tr>{% endfor %}
+  </table>
+</article>
+
+<article class="panel report">
+  <h2>Dead Stock: no sales in 60 days ({{ dead|length }})</h2>
+  <table>
+    <tr><th>Product</th><th>Stock</th><th>Money tied up</th></tr>
+    {% for name, stock, value in dead %}
+    <tr><td>{{ name }}</td><td>{{ stock }}</td><td>₹{{ '{:,.0f}'.format(value) }}</td></tr>
+    {% else %}<tr><td colspan="3">No dead stock.</td></tr>{% endfor %}
+  </table>
+</article>
+
+<article class="panel report">
+  <h2>ABC Analysis, last {{ days }} days: A {{ counts.A }}, B {{ counts.B }}, C {{ counts.C }}</h2>
+  <table>
+    <tr><th>Top 10 products</th><th>Revenue</th><th>Class</th></tr>
+    {% for name, revenue, group in top %}
+    <tr><td>{{ name }}</td><td>₹{{ '{:,.0f}'.format(revenue) }}</td><td>{{ group }}</td></tr>
+    {% endfor %}
+  </table>
+</article>
+
+<script>
+  // wait until Chart.js has loaded
+  document.addEventListener("DOMContentLoaded", () => {
+    [["trendChart", "#273a46", "Units sold"], ["categoryChart", "#dd8243", "Revenue (₹)"]]
+      .forEach(([id, color, label]) => {
+        const canvas = document.getElementById(id);
+        const data = JSON.parse(canvas.dataset.chart);
+        new Chart(canvas, {
+          type: "bar",
+          data: { labels: data.labels, datasets: [{ label, data: data.values, backgroundColor: color }] },
+          options: {
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: { legend: { display: false } }
+          }
+        });
+      });
+  });
+</script>
+{% endblock %}

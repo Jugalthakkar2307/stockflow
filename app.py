@@ -2,7 +2,7 @@ import sqlite3
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, abort
 
 app = Flask(__name__)
 DB = Path(__file__).with_name("stockflow.db")
@@ -19,6 +19,18 @@ def change(now, old):
     pct = round((now - old) / old * 100) if old else 0
     arrow = "↑" if pct > 0 else "↓" if pct < 0 else "→"
     return f"{arrow} {pct:+}%"
+
+def timestamp():
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+def read_product(form):
+    name = form["name"].strip()
+    category = int(form["category"])
+    price = float(form["price"])
+    level = int(form["level"])
+    if not name or not 0 <= price < 1e9 or level < 0:
+        raise ValueError
+    return name, category, price, level
 
 @app.route("/")
 def dashboard():
@@ -78,7 +90,7 @@ def products():
     q = request.args.get("q", "").strip()
     with closing(sqlite3.connect(DB)) as db:
         items = db.execute("""
-            SELECT p.name, c.name, p.price, COALESCE(SUM(m.quantity), 0), p.reorder_level
+            SELECT p.id, p.name, c.name, p.price, COALESCE(SUM(m.quantity), 0), p.reorder_level
             FROM products p
             JOIN categories c ON c.id = p.category_id
             LEFT JOIN stock_movements m ON m.product_id = p.id
@@ -93,12 +105,9 @@ def add_product():
         categories = db.execute("SELECT id, name FROM categories").fetchall()
         if request.method == "POST":
             try:
-                name = request.form["name"].strip()
-                category = int(request.form["category"])
-                price = float(request.form["price"])
+                data = read_product(request.form)
                 stock = int(request.form["stock"])
-                level = int(request.form["level"])
-                if not name or not 0 <= price < 1e9 or stock < 0 or level < 0:
+                if stock < 0:
                     raise ValueError
             except ValueError:
                 error = "Please enter a name and valid positive numbers."
@@ -106,12 +115,72 @@ def add_product():
                 with db:
                     new_id = db.execute(
                         "INSERT INTO products (name, category_id, price, reorder_level) VALUES (?, ?, ?, ?)",
-                        (name, category, price, level)).lastrowid
+                        data).lastrowid
                     db.execute(
                         "INSERT INTO stock_movements (product_id, action, quantity, created_at) VALUES (?, 'added', ?, ?)",
-                        (new_id, stock, datetime.now().strftime("%Y-%m-%d %H:%M")))
+                        (new_id, stock, timestamp()))
                 return redirect(url_for("products"))
     return render_template("add_product.html", categories=categories, error=error)
+
+@app.route("/products/<int:pid>/edit", methods=["GET", "POST"])
+def edit_product(pid):
+    error = None
+    with closing(sqlite3.connect(DB)) as db:
+        product = db.execute(
+            "SELECT name, category_id, price, reorder_level FROM products WHERE id = ?",
+            (pid,)).fetchone()
+        if product is None:
+            abort(404)
+        categories = db.execute("SELECT id, name FROM categories").fetchall()
+        if request.method == "POST":
+            try:
+                data = read_product(request.form)
+            except ValueError:
+                error = "Please enter a name and valid positive numbers."
+            else:
+                with db:
+                    db.execute(
+                        "UPDATE products SET name = ?, category_id = ?, price = ?, reorder_level = ? WHERE id = ?",
+                        (*data, pid))
+                return redirect(url_for("products"))
+    return render_template("edit_product.html", product=product,
+                           categories=categories, error=error)
+
+@app.route("/products/<int:pid>/delete", methods=["POST"])
+def delete_product(pid):
+    with closing(sqlite3.connect(DB)) as db, db:
+        db.execute("DELETE FROM stock_movements WHERE product_id = ?", (pid,))
+        db.execute("DELETE FROM products WHERE id = ?", (pid,))
+    return redirect(url_for("products"))
+
+@app.route("/products/<int:pid>/stock", methods=["POST"])
+def update_stock(pid):
+    try:
+        qty = int(request.form["qty"])
+        if not 0 < qty <= 100000:
+            raise ValueError
+    except ValueError:
+        return redirect(url_for("products", error=1))
+
+    action = "restock"
+    if request.form["direction"] == "out":
+        qty, action = -qty, "sale"
+
+    with closing(sqlite3.connect(DB)) as db, db:
+        # saves only if stock will not go below zero
+        saved = db.execute("""
+            INSERT INTO stock_movements (product_id, action, quantity, created_at)
+            SELECT id, ?, ?, ? FROM products WHERE id = ?
+            AND (SELECT COALESCE(SUM(quantity), 0) FROM stock_movements
+                 WHERE product_id = ?) + ? >= 0""",
+            (action, qty, timestamp(), pid, pid, qty)).rowcount
+    return redirect(url_for("products", error=None if saved else 1))
+
+from analytics import bp
+app.register_blueprint(bp)
+
+from csv_tools import bp as csv_bp
+app.register_blueprint(csv_bp)
 
 if __name__ == "__main__":
     app.run(debug=True)
