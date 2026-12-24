@@ -49,7 +49,7 @@ def dashboard():
                    (SELECT SUM(quantity) FROM stock_movements
                     WHERE product_id = p.id) <= p.reorder_level
             FROM stock_movements m JOIN products p ON p.id = m.product_id
-            ORDER BY m.created_at DESC, m.id DESC LIMIT 3""").fetchall()
+            ORDER BY m.created_at DESC, m.id DESC LIMIT 20""").fetchall()
 
     count, stock, value, low = now
     money = f"₹{value / 100000:.1f}L" if value >= 100000 else f"₹{value:,.0f}"

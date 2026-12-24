@@ -75,3 +75,24 @@ window.addEventListener("load", () => {
   document.querySelectorAll(".insight button, .promo button")
     .forEach(b => b.onclick = () => location.href = "/analytics");
 });
+
+// Show as many Recent Activity rows as the screen has room for
+window.addEventListener("load", () => {
+  const panel = document.querySelector(".bottom .panel");
+  if (!panel) return;
+  const rows = [...panel.querySelectorAll("tr")].slice(1);
+
+  function fillActivity() {
+    rows.forEach((row, i) => row.hidden = i >= 3);
+    for (const row of rows.slice(3)) {
+      row.hidden = false;
+      if (panel.getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 20) {
+        row.hidden = true;
+        break;
+      }
+    }
+  }
+
+  fillActivity();
+  window.addEventListener("resize", fillActivity);
+});
